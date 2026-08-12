@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Achievement Poster</title>
+  <style>
+    :root {
+      --phone-w: 390px;
+      --ink: #17131f;
+      --muted: rgba(255,255,255,.66);
+      --line: rgba(255,255,255,.12);
+      --gold: #f8c65d;
+      --amber: #be7825;
+      --violet: #8158ff;
+      --blue: #436cff;
+      --rose: #ff7298;
+      --green: #50dd94;
+      --panel: rgba(255,255,255,.08);
+      --shadow: 0 18px 46px rgba(0,0,0,.32);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(126, 77, 255, .28), transparent 28%),
+        radial-gradient(circle at 82% 12%, rgba(255, 199, 92, .18), transparent 30%),
+        linear-gradient(145deg, #100d17 0%, #211631 52%, #0c101c 100%);
+      color: #fff;
+    }
+
+    button {
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .stage {
+      width: min(var(--phone-w), 100vw);
+      min-height: 100vh;
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 28px 70px rgba(0,0,0,.45);
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .screen.is-active {
+      display: block;
+    }
+
+    .status {
+      height: 42px;
+      padding: 12px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0;
+      position: relative;
+      z-index: 4;
+    }
+
+    .status .network {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .battery {
+      min-width: 28px;
+      height: 14px;
+      border-radius: 4px;
+      border: 2px solid currentColor;
+      position: relative;
+      font-size: 9px;
+      line-height: 10px;
+      text-align: center;
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 3px;
+      width: 3px;
+      height: 6px;
+      border-radius: 0 3px 3px 0;
+      background: currentColor;
+    }
+
+    .profile {
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,.68) 70%, rgba(0,0,0,.8)),
+        url("assets/honor-posters/live-star-300.png") center 12% / cover;
+      min-height: 100vh;
+    }
+
+    .profile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.3) 37%, #fff 43%);
+      pointer-events: none;
+    }
+
+    .topbar {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 19px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+    }
+
+    .icon-btn svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile-head {
+      position: relative;
+      z-index: 2;
+      padding: 70px 16px 12px;
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(255,213,230,.92)),
+        radial-gradient(circle at 65% 35%, #ff8ab1, transparent 24%);
+      box-shadow: 0 8px 18px rgba(0,0,0,.26);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar::before {
+      content: "";
+      position: absolute;
+      left: 23px;
+      top: 20px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f4c5b6;
+      box-shadow: 11px 4px 0 -5px #2f1f22, -8px 4px 0 -5px #2f1f22;
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      left: 15px;
+      bottom: 0;
+      width: 50px;
+      height: 32px;
+      border-radius: 24px 24px 0 0;
+      background: #fff;
+    }
+
+    .level-badge {
+      transform: translateX(-18px);
+      min-width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #f28718;
+      background:
+        radial-gradient(circle, #ff9b2c 0 40%, transparent 41%),
+        conic-gradient(from 45deg, #ffe86f, #f8b627, #fff2a2, #f8b627, #ffe86f);
+      text-shadow: 0 1px 0 rgba(255,255,255,.45);
+    }
+
+    .nickname {
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .vip {
+      font-size: 13px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #e530ff, #642eff);
+      color: #fff04f;
+      border: 1px solid rgba(255,255,255,.55);
+      transform: skew(-8deg);
+    }
+
+    .chips,
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,.88);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 9px;
+      border-radius: 11px;
+      font-size: 13px;
+      background: rgba(255,255,255,.24);
+      backdrop-filter: blur(12px);
+    }
+
+    .chip.green {
+      background: #6de69c;
+      color: #17633c;
+      font-weight: 700;
+    }
+
+    .chip.orange {
+      background: #ffa931;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .stats {
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    .stats strong {
+      font-size: 22px;
+      color: #fff;
+      margin-right: 3px;
+    }
+
+    .quick-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .quick-card {
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.24);
+      backdrop-filter: blur(14px);
+      color: #fff;
+    }
+
+    .quick-card b {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .quick-card span {
+      font-size: 13px;
+      color: rgba(255,255,255,.82);
+    }
+
+    .honor-sheet {
+      margin-top: 18px;
+      position: relative;
+      z-index: 3;
+      background: #fff;
+      color: #2b2730;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px 28px;
+      min-height: 520px;
+    }
+
+    .profile-tabs {
+      height: 54px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      color: #b9b9bc;
+      margin-bottom: 8px;
+    }
+
+    .profile-tab {
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .profile-tab svg {
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile-tab.active {
+      color: #121216;
+    }
+
+    .profile-tab.active::after {
+      content: "";
+      position: absolute;
+      width: 46px;
+      height: 3px;
+      border-radius: 3px;
+      background: currentColor;
+      bottom: -7px;
+    }
+
+    .wall {
+      position: relative;
+      min-height: 148px;
+      border-radius: 16px;
+      margin: 22px 0 18px;
+      padding: 28px 14px 16px;
+      overflow: visible;
+      color: #fff;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.28), 0 10px 22px rgba(154, 89, 8, .12);
+    }
+
+    .wall::before {
+      content: "";
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54%;
+      height: 32px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(255,255,255,.6), transparent 42%),
+        linear-gradient(90deg, transparent, rgba(255,255,255,.44), transparent);
+      border-radius: 18px 18px 0 0;
+      opacity: .8;
+    }
+
+    .wall.purple {
+      background:
+        radial-gradient(circle at 50% 70%, rgba(255,255,255,.23), transparent 35%),
+        linear-gradient(135deg, #8c21d5, #b347ee 56%, #7f21bd);
+    }
+
+    .wall.gold {
+      background:
+        radial-gradient(circle at 50% 70%, rgba(255,255,255,.26), transparent 35%),
+        linear-gradient(135deg, #c67c00, #ec9f09 56%, #c28212);
+    }
+
+    .wall.copper {
+      background:
+        radial-gradient(circle at 50% 70%, rgba(255,255,255,.2), transparent 35%),
+        linear-gradient(135deg, #c85d2a, #f07b2f 56%, #c95b21);
+    }
+
+    .wall.poster-wall {
+      margin-bottom: 6px;
+      min-height: 190px;
+      background:
+        radial-gradient(circle at 14% 25%, rgba(255,113,168,.38), transparent 25%),
+        radial-gradient(circle at 84% 22%, rgba(95,225,255,.22), transparent 25%),
+        linear-gradient(135deg, #161329, #43217a 48%, #1b386e);
+      box-shadow: 0 14px 30px rgba(54, 27, 116, .24), inset 0 0 0 2px rgba(255, 218, 139, .44);
+    }
+
+    .wall-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0;
+      margin: 0;
+    }
+
+    .wall-count {
+      text-align: center;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .wall-icons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .medal {
+      width: 58px;
+      height: 58px;
+      border-radius: 11px;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.2);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: inset 0 0 16px rgba(0,0,0,.12);
+    }
+
+    .poster-strip {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0 14px;
+    }
+
+    .mini-poster {
+      width: 54px;
+      height: 80px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 223, 136, .98);
+      box-shadow: 0 8px 14px rgba(0,0,0,.28);
+    }
+
+    .gallery {
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(12,10,21,.96), rgba(22,16,38,.98)),
+        radial-gradient(circle at 50% -8%, rgba(255,209,104,.24), transparent 38%);
+      min-height: 100vh;
+      padding-bottom: 24px;
+    }
+
+    .gallery .topbar {
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(14, 12, 24, .86);
+      backdrop-filter: blur(14px);
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .gallery-hero {
+      padding: 14px 16px 10px;
+    }
+
+    .gallery-summary {
+      border-radius: 16px;
+      padding: 14px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04)),
+        radial-gradient(circle at 84% 20%, rgba(248,198,93,.26), transparent 38%);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .summary-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .summary-avatar {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #ffe18d;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(255,213,230,.92)),
+        radial-gradient(circle at 65% 35%, #ff8ab1, transparent 24%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-avatar::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 10px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #f4c5b6;
+      box-shadow: 6px 3px 0 -3px #2f1f22, -5px 3px 0 -3px #2f1f22;
+    }
+
+    .summary-avatar::after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      bottom: -1px;
+      width: 28px;
+      height: 18px;
+      border-radius: 16px 16px 0 0;
+      background: #fff;
+    }
+
+    .summary-name {
+      min-width: 0;
+      font-size: 19px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-count {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 16px;
+      background: rgba(255, 203, 97, .18);
+      color: #ffd783;
+      font-size: 12px;
+      border: 1px solid rgba(255, 211, 125, .25);
+    }
+
+    .summary-copy {
+      color: rgba(255,255,255,.68);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 16px 12px;
+      scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-tab {
+      flex: 0 0 auto;
+      height: 34px;
+      border-radius: 17px;
+      padding: 0 14px;
+      background: rgba(255,255,255,.09);
+      color: rgba(255,255,255,.78);
+      border: 1px solid rgba(255,255,255,.1);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .category-tab.is-active {
+      background: linear-gradient(90deg, #ffe18d, #f6a83d);
+      color: #33200b;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(246,168,61,.25);
+    }
+
+    .category-section {
+      display: none;
+      padding: 0 16px 18px;
+    }
+
+    .category-section.is-active {
+      display: block;
+    }
+
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 12px;
+    }
+
+    .poster-card {
+      min-width: 0;
+      background: transparent;
+      text-align: left;
+      padding: 0;
+    }
+
+    .frame {
+      position: relative;
+      aspect-ratio: 150 / 218;
+      padding: 8px;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, #fff5b8, #d58c21 24%, #ffd579 45%, #a85019 70%, #ffe894);
+      box-shadow: 0 12px 26px rgba(0,0,0,.36);
+    }
+
+    .frame::before,
+    .frame::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36%;
+      height: 15px;
+      background: linear-gradient(90deg, transparent, rgba(255,247,188,.86), transparent);
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    .frame::before {
+      top: -5px;
+    }
+
+    .frame::after {
+      bottom: -5px;
+    }
+
+    .poster-thumb,
+    .placeholder-poster {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 9px;
+      object-fit: cover;
+      background: #1a1730;
+    }
+
+    .placeholder-poster {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .placeholder-poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255,255,255,.36), transparent 22%),
+        linear-gradient(180deg, rgba(255,255,255,.14), transparent 36%, rgba(0,0,0,.28));
+      pointer-events: none;
+    }
+
+    .placeholder-poster .mark {
+      width: 54px;
+      height: 54px;
+      margin: 26px auto 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #341d09;
+      background: linear-gradient(135deg, #fff3b8, #e7a83e);
+      box-shadow: 0 6px 20px rgba(0,0,0,.25);
+      position: relative;
+      z-index: 1;
+    }
+
+    .placeholder-poster strong {
+      position: relative;
+      z-index: 1;
+      font-size: 17px;
+      line-height: 1.12;
+    }
+
+    .placeholder-poster span {
+      position: relative;
+      z-index: 1;
+      color: rgba(255,255,255,.76);
+      font-size: 11px;
+    }
+
+    .theme-income {
+      background: linear-gradient(160deg, #171a35, #125c74 48%, #19121e);
+    }
+
+    .theme-royal {
+      background: linear-gradient(160deg, #22120d, #8b4822 48%, #1a1022);
+    }
+
+    .theme-game {
+      background: linear-gradient(160deg, #191529, #2c5bbf 48%, #230f30);
+    }
+
+    .theme-social {
+      background: linear-gradient(160deg, #1b1530, #b83c6d 48%, #24212f);
+    }
+
+    .poster-meta {
+      padding: 9px 2px 0;
+      text-align: center;
+    }
+
+    .poster-name {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .poster-title {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .poster-count {
+      flex: 0 0 auto;
+      color: #ffd783;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .locked .frame {
+      background: linear-gradient(135deg, #85828d, #c9c7cf 42%, #64616c);
+      filter: saturate(.2);
+      opacity: .86;
+    }
+
+    .locked .poster-name {
+      color: rgba(255,255,255,.46);
+    }
+
+    .viewer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(6px);
+      z-index: 30;
+      color: #fff;
+      padding-bottom: 30px;
+    }
+
+    .viewer.is-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer .topbar {
+      flex: 0 0 52px;
+      background: rgba(255,255,255,.72);
+      color: #16131b;
+      backdrop-filter: blur(10px);
+    }
+
+    .viewer-body {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 34px 10px;
+      min-height: 0;
+    }
+
+    .large-frame {
+      width: min(100%, 300px);
+      max-height: calc(100vh - 174px);
+      aspect-ratio: 750 / 1334;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #16131b;
+      box-shadow: 0 18px 48px rgba(0,0,0,.42);
+    }
+
+    .viewer-counter {
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .large-frame img,
+    .large-frame .placeholder-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0;
+    }
+
+    .large-frame .placeholder-poster {
+      padding: 24px 18px;
+    }
+
+    .large-frame .placeholder-poster .mark {
+      width: 96px;
+      height: 96px;
+      font-size: 24px;
+      margin-top: 145px;
+    }
+
+    .large-frame .placeholder-poster strong {
+      font-size: 30px;
+    }
+
+    .large-frame .placeholder-poster span {
+      font-size: 14px;
+    }
+
+    .nav-poster {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 64px;
+      border-radius: 19px;
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.2);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.22);
+    }
+
+    .nav-poster svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+    }
+
+    .nav-poster.prev {
+      left: 8px;
+    }
+
+    .nav-poster.next {
+      right: 8px;
+    }
+
+    .viewer-actions {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 0 30px;
+    }
+
+    .viewer-actions button {
+      height: 52px;
+      border-radius: 26px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .save-btn {
+      background: #eeedff;
+      color: #0a0830;
+    }
+
+    .share-btn {
+      background: #5260ff;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(82,96,255,.32);
+    }
+
+    @media (min-width: 760px) {
+      body {
+        display: block;
+        padding: 28px;
+      }
+
+      .stage {
+        width: min(var(--phone-w), calc(100vw - 56px));
+        min-height: 0;
+        max-height: none;
+        border-radius: 34px;
+        overflow: visible;
+        margin: 0 auto;
+      }
+
+      .screen {
+        min-height: 0;
+      }
+
+      .profile,
+      .gallery {
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .poster-grid {
+        gap: 12px 10px;
+      }
+
+      .poster-name {
+        font-size: 13px;
+      }
+
+      .summary-name {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="app">
+    <section class="screen profile is-active" id="profileScreen" aria-label="我的空间荣誉页">
+      <div class="status">
+        <span>21:19</span>
+        <span class="network">5G <span class="battery">41</span></span>
+      </div>
+      <div class="topbar">
+        <button class="icon-btn" aria-label="返回">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="更多">
+          <svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+        </button>
+      </div>
+      <div class="profile-head">
+        <div class="avatar-row">
+          <div class="avatar" aria-hidden="true"></div>
+          <div class="level-badge">P0</div>
+        </div>
+        <div class="nickname">yBaPth843 <span class="vip">VIP</span></div>
+        <div class="chips">
+          <span class="chip green">5</span>
+          <span class="chip orange">15</span>
+          <span class="chip">ID: 2840533</span>
+        </div>
+        <div class="stats"><strong>167</strong> Following <span>·</span> <strong>116</strong> Followers</div>
+        <div class="quick-cards">
+          <div class="quick-card"><b>qqqqqqqqq</b><span>Fan Club · 1</span></div>
+          <div class="quick-card"><b>Gift Gallery</b><span>Lit · 0/12</span></div>
+        </div>
+      </div>
+
+      <div class="honor-sheet">
+        <nav class="profile-tabs" aria-label="空间标签">
+          <div class="profile-tab"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></div>
+          <div class="profile-tab"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9-9a5 5 0 0 1 8-5 5 5 0 0 1 8 5c-2 4.6-9 9-9 9z"/></svg></div>
+          <div class="profile-tab"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg></div>
+          <div class="profile-tab active"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.1-5.6-3-5.6 3 1.1-6.1L3 9.6l6.2-.9z"/></svg></div>
+        </nav>
+
+        <section class="wall purple">
+          <h2 class="wall-title">Tag Wall</h2>
+          <div class="wall-count">Obtained · 1</div>
+          <div class="wall-icons"><span class="medal">VIP</span></div>
+        </section>
+
+        <section class="wall gold">
+          <h2 class="wall-title">Medal Wall</h2>
+          <div class="wall-count">Obtained · 63</div>
+          <div class="wall-icons"><span class="medal">250D</span><span class="medal">PK</span><span class="medal">Lv</span></div>
+        </section>
+
+        <section class="wall copper">
+          <h2 class="wall-title">Gift Collection</h2>
+          <div class="wall-count">Obtained · 2</div>
+          <div class="wall-icons"><span class="medal">LOVE</span><span class="medal">CAR</span></div>
+        </section>
+
+        <section class="wall poster-wall" data-open-gallery>
+          <h2 class="wall-title">Achievement Poster</h2>
+          <div class="wall-count">Obtained · 24 posters</div>
+          <div class="poster-strip">
+            <img class="mini-poster" src="assets/honor-posters/hourly-rank-a.png" alt="Hourly Host poster">
+            <img class="mini-poster" src="assets/honor-posters/king-guardian.png" alt="King Guardian poster">
+            <img class="mini-poster" src="assets/honor-posters/gold-hallelujah-10.png" alt="Gold Hallelujah poster">
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen gallery" id="galleryScreen" aria-label="荣誉海报展馆">
+      <div class="status">
+        <span>21:19</span>
+        <span class="network">5G <span class="battery">41</span></span>
+      </div>
+      <div class="topbar">
+        <button class="icon-btn" aria-label="返回我的空间" data-back-profile>
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="page-title">Achievement Poster</div>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </div>
+
+      <header class="gallery-hero">
+        <div class="gallery-summary">
+          <div class="summary-top">
+            <div class="summary-user">
+              <div class="summary-avatar" aria-hidden="true"></div>
+              <div class="summary-name">yBaPth843</div>
+            </div>
+            <div class="summary-count">获得海报：24</div>
+          </div>
+          <div class="summary-copy">Each series shows the highest unlocked poster.</div>
+        </div>
+      </header>
+
+      <nav class="category-tabs" id="categoryTabs" aria-label="海报分类"></nav>
+      <div id="categoryContent"></div>
+    </section>
+
+    <section class="viewer" id="viewer" aria-label="海报大图预览" aria-hidden="true">
+      <div class="status">
+        <span>21:20</span>
+        <span class="network">5G <span class="battery">41</span></span>
+      </div>
+      <div class="topbar">
+        <button class="icon-btn" aria-label="关闭" data-close-viewer>
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="page-title" id="viewerTitle">Achievement Reminder</div>
+        <button class="icon-btn" aria-label="更多">
+          <svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+        </button>
+      </div>
+      <div class="viewer-body">
+        <button class="nav-poster prev" aria-label="上一张" data-prev-poster>
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="large-frame" id="largePoster"></div>
+        <div class="viewer-counter" id="viewerCounter">1 / 1</div>
+        <button class="nav-poster next" aria-label="下一张" data-next-poster>
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="viewer-actions">
+        <button class="save-btn">Save</button>
+        <button class="share-btn">Share</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const categories = [
+      { id: "growth", name: "成长之路" },
+      { id: "income", name: "实力成就" },
+      { id: "identity", name: "身份影响力" }
+    ];
+
+    const series = [
+      {
+        id: "live-star",
+        category: "growth",
+        name: "Live Star",
+        meta: "Lv.10 · 500H",
+        total: 10,
+        unlocked: 10,
+        posters: [
+          { label: "Lv.3 · 100H", image: "assets/honor-posters/live-star-100.png" },
+          { label: "Lv.6 · 300H", image: "assets/honor-posters/live-star-300.png" },
+          { label: "Lv.10 · 500H", image: "assets/honor-posters/live-star-500.png" }
+        ]
+      },
+      {
+        id: "random-pk",
+        category: "growth",
+        name: "Random PK",
+        meta: "Lv.13 · 100 wins",
+        total: 13,
+        unlocked: 13,
+        posters: [{ label: "Lv.13 · 100 wins", image: "assets/honor-posters/random-pk.png" }]
+      },
+      {
+        id: "intimacy",
+        category: "growth",
+        name: "Intimacy",
+        meta: "Lv.9 · 100K",
+        total: 9,
+        unlocked: 9,
+        posters: [{ label: "Lv.9 · 100K", image: "assets/honor-posters/intimacy.png" }]
+      },
+      {
+        id: "active-star",
+        category: "growth",
+        name: "Active Star",
+        meta: "Lv.5 · 250 Day",
+        total: 10,
+        unlocked: 5,
+        posters: [{ label: "Lv.5 · 250 Day", image: "assets/honor-posters/active-star.png" }]
+      },
+      {
+        id: "honor-level",
+        category: "growth",
+        name: "Honor Level",
+        meta: "Lv.10 · Recharge honor",
+        total: 10,
+        unlocked: 10,
+        posters: [
+          { label: "Lv.1–3", image: "assets/honor-posters/honor-level-1-3.png" },
+          { label: "Lv.4–6", image: "assets/honor-posters/honor-level-4-6.png" },
+          { label: "Lv.7–10", image: "assets/honor-posters/honor-level-7-10.png" }
+        ]
+      },
+      {
+        id: "hourly-level",
+        category: "income",
+        name: "Hourly Host Level",
+        meta: "Tier A · 280,000",
+        total: 3,
+        unlocked: 3,
+        posters: [
+          { label: "Tier C", image: "assets/honor-posters/hourly-rank-c.png" },
+          { label: "Tier B", image: "assets/honor-posters/hourly-rank-b.png" },
+          { label: "Tier A", image: "assets/honor-posters/hourly-rank-a.png" }
+        ]
+      },
+      {
+        id: "hourly-task",
+        category: "income",
+        name: "Hourly Task Reward",
+        meta: "Weekly rewards claimed",
+        total: 1,
+        unlocked: 1,
+        posters: [{ label: "Weekly task points", image: "assets/honor-posters/hourly-task.png" }]
+      },
+      {
+        id: "agent-weekly",
+        category: "income",
+        name: "Super Salary Weekly",
+        meta: "Top 10 Weekly",
+        total: 1,
+        unlocked: 1,
+        posters: [{ label: "Top 10 agent report", image: "assets/honor-posters/super-salary-weekly.png" }]
+      },
+      {
+        id: "withdraw",
+        category: "income",
+        name: "First Cashout",
+        meta: "Unlocked",
+        total: 1,
+        unlocked: 1,
+        posters: [{ label: "First withdrawal completed", image: "assets/honor-posters/first-withdrawal.png" }]
+      },
+      {
+        id: "svip",
+        category: "identity",
+        name: "S-VIP",
+        meta: "Activated",
+        total: 1,
+        unlocked: 1,
+        posters: [{ label: "SVIP Activated", image: "assets/honor-posters/svip.png" }]
+      },
+      {
+        id: "guardian",
+        category: "identity",
+        name: "King Guardian",
+        meta: "Activated",
+        total: 1,
+        unlocked: 1,
+        posters: [{ label: "King Guardian Activated", image: "assets/honor-posters/king-guardian.png" }]
+      },
+      {
+        id: "vanity-id",
+        category: "identity",
+        name: "Rare ID",
+        meta: "Exclusive ownership",
+        total: 1,
+        unlocked: 1,
+        posters: [{ label: "Rare ID acquired", image: "assets/honor-posters/rare-id.png" }]
+      },
+      {
+        id: "gold-hallelujah",
+        category: "income",
+        name: "Gold Hallelujah",
+        meta: "Monthly triggers · 10",
+        total: 6,
+        unlocked: 2,
+        posters: [
+          { label: "Monthly triggers · 1", image: "assets/honor-posters/gold-hallelujah-1.png" },
+          { label: "Monthly triggers · 10", image: "assets/honor-posters/gold-hallelujah-10.png" }
+        ]
+      },
+      {
+        id: "silver-hallelujah",
+        category: "income",
+        name: "Silver Hallelujah",
+        meta: "Monthly triggers · 1",
+        total: 6,
+        unlocked: 1,
+        posters: [{ label: "Monthly triggers · 1", image: "assets/honor-posters/silver-hallelujah-1.png" }]
+      },
+      {
+        id: "invite",
+        category: "identity",
+        name: "Invite Master",
+        meta: "20 people invited",
+        total: 8,
+        unlocked: 3,
+        posters: [
+          { label: "5 people invited", image: "assets/honor-posters/invite-5.png" },
+          { label: "10 people invited", image: "assets/honor-posters/invite-10.png" },
+          { label: "20 people invited", image: "assets/honor-posters/invite-20.png" }
+        ]
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const profileScreen = document.getElementById("profileScreen");
+    const galleryScreen = document.getElementById("galleryScreen");
+    const categoryTabs = document.getElementById("categoryTabs");
+    const categoryContent = document.getElementById("categoryContent");
+    const viewer = document.getElementById("viewer");
+    const viewerTitle = document.getElementById("viewerTitle");
+    const largePoster = document.getElementById("largePoster");
+    const viewerCounter = document.getElementById("viewerCounter");
+    let activeCategory = "growth";
+    let activeSeries = series[0];
+    let activePosterIndex = 0;
+
+    function iconCard(item, large = false) {
+      const label = large ? `${item.name} Unlocked` : item.name;
+      const meta = large ? item.meta : `${item.unlocked}/${item.total}`;
+      const theme = item.theme || "theme-social";
+      return `
+        <div class="placeholder-poster ${theme}">
+          <span>${meta}</span>
+          <div class="mark">${item.mark || item.name.slice(0, 2).toUpperCase()}</div>
+          <strong>${label}</strong>
+          <span>POPPO LIVE</span>
+        </div>
+      `;
+    }
+
+    function posterMarkup(item) {
+      const lastPoster = item.posters && item.posters[item.posters.length - 1];
+      if (lastPoster) {
+        return `<img class="poster-thumb" src="${lastPoster.image}" alt="${item.name} poster">`;
+      }
+      return iconCard(item);
+    }
+
+    function renderTabs() {
+      categoryTabs.innerHTML = categories.map(category => `
+        <button class="category-tab ${category.id === activeCategory ? "is-active" : ""}" data-category="${category.id}">
+          ${category.name}
+        </button>
+      `).join("");
+
+      categoryContent.innerHTML = categories.map(category => {
+        const items = series.filter(item => item.category === category.id);
+        return `
+          <section class="category-section ${category.id === activeCategory ? "is-active" : ""}" data-section="${category.id}">
+            <div class="poster-grid">
+              ${items.map(item => `
+                <button class="poster-card ${item.unlocked ? "" : "locked"}" data-series="${item.id}">
+                  <div class="frame">${posterMarkup(item)}</div>
+                  <div class="poster-meta">
+                    <div class="poster-name">
+                      <span class="poster-title">${item.name}</span>
+                      <span class="poster-count">${item.unlocked}/${item.total}</span>
+                    </div>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function setScreen(name) {
+      profileScreen.classList.toggle("is-active", name === "profile");
+      galleryScreen.classList.toggle("is-active", name === "gallery");
+    }
+
+    function setCategory(categoryId) {
+      activeCategory = categoryId;
+      document.querySelectorAll(".category-tab").forEach(tab => {
+        tab.classList.toggle("is-active", tab.dataset.category === categoryId);
+      });
+      document.querySelectorAll(".category-section").forEach(section => {
+        section.classList.toggle("is-active", section.dataset.section === categoryId);
+      });
+    }
+
+    function openViewer(itemId) {
+      activeSeries = series.find(item => item.id === itemId) || series[0];
+      activePosterIndex = activeSeries.posters ? activeSeries.posters.length - 1 : 0;
+      renderViewerPoster();
+      viewer.classList.add("is-active");
+      viewer.setAttribute("aria-hidden", "false");
+    }
+
+    function renderViewerPoster() {
+      viewerTitle.textContent = activeSeries.name;
+      const posters = activeSeries.posters || [];
+      if (posters.length) {
+        const poster = posters[activePosterIndex];
+        largePoster.innerHTML = `<img src="${poster.image}" alt="${activeSeries.name} ${poster.label} poster">`;
+        viewerCounter.textContent = `${activePosterIndex + 1} / ${posters.length}`;
+      } else {
+        largePoster.innerHTML = iconCard(activeSeries, true);
+        viewerCounter.textContent = "1 / 1";
+      }
+    }
+
+    function closeViewer() {
+      viewer.classList.remove("is-active");
+      viewer.setAttribute("aria-hidden", "true");
+    }
+
+    function switchPoster(direction) {
+      const posters = activeSeries.posters || [];
+      if (posters.length <= 1) {
+        return;
+      }
+      activePosterIndex = (activePosterIndex + direction + posters.length) % posters.length;
+      renderViewerPoster();
+    }
+
+    app.addEventListener("click", event => {
+      const openGallery = event.target.closest("[data-open-gallery]");
+      const backProfile = event.target.closest("[data-back-profile]");
+      const category = event.target.closest("[data-category]");
+      const poster = event.target.closest("[data-series]");
+      const close = event.target.closest("[data-close-viewer]");
+      const prev = event.target.closest("[data-prev-poster]");
+      const next = event.target.closest("[data-next-poster]");
+
+      if (openGallery) setScreen("gallery");
+      if (backProfile) setScreen("profile");
+      if (category) setCategory(category.dataset.category);
+      if (poster) openViewer(poster.dataset.series);
+      if (close) closeViewer();
+      if (prev) switchPoster(-1);
+      if (next) switchPoster(1);
+    });
+
+    renderTabs();
+  </script>
+</body>
+</html>
